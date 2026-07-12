@@ -1,0 +1,72 @@
+.trips {
+  padding: 24px;
+}
+
+.trips-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.trips-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.trips-subtitle {
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.trips-card {
+  padding: 24px;
+}
+
+.trips-filters {
+  margin-bottom: 24px;
+}
+
+.trip-id {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.trip-route {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.route-location {
+  color: var(--text-primary);
+}
+
+.route-arrow {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.trips-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.trips-form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+@media (max-width: 1024px) {
+  .trips-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
