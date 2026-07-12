@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Sidebar from "../Sidebar";
 import Navbar from "../Navbar";
 import TripLifecycle from "./TripLifecycle"
@@ -14,6 +14,7 @@ import {
   Clock,
   Search,
   Plus,
+  AlertTriangle,
 } from "lucide-react";
 
 // --- Mock data 
@@ -185,6 +186,24 @@ function TripActions({ trip, onDispatch, onEdit, onComplete, onCancel }) {
   );
 }
 
+// --- Toast / flash message ------------------------------------------------
+// Fixed, self-dismissing banner used for validation errors like
+// "vehicle already in use" that need to interrupt the user briefly
+// without blocking the whole page like a modal would.
+function Toast({ message, onClose }) {
+  if (!message) return null;
+
+  return (
+    <div className="toast toast--error">
+      <AlertTriangle size={16} />
+      <span>{message}</span>
+      <button className="toast__close" onClick={onClose} aria-label="Dismiss">
+        ×
+      </button>
+    </div>
+  );
+}
+
 // --- Create / Edit Trip modal -------------------------------------------
 // Shared by both flows: `initialTrip` is null when creating, populated
 // when editing an existing trip.
@@ -202,6 +221,7 @@ function TripFormModal({ initialTrip, onClose, onSave }) {
       region,
     });
   }
+
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -278,6 +298,14 @@ function Trips() {
   const [regionFilter, setRegionFilter] = useState("All");
   const [isCreateOpen, setCreateOpen] = useState(false);
   const [editingTrip, setEditingTrip] = useState(null);
+  const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
+
+  function showToast(message) {
+    setToast(message);
+    window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 3500);
+  }
 
   const filteredTrips = useMemo(() => {
     return trips.filter((trip) => {
@@ -292,11 +320,28 @@ function Trips() {
     });
   }, [trips, search, statusFilter, regionFilter]);
 
+  // A vehicle counts as "in use" if it's already tied to a trip that's
+  // Dispatched or On Trip (Draft/Completed/Cancelled don't hold the vehicle).
+  // `excludeTripId` lets edits ignore the trip being edited.
+  function isVehicleInUse(vehicleId, excludeTripId) {
+    if (!vehicleId || vehicleId === "--") return false;
+    return trips.some(
+      (t) =>
+        t.id !== excludeTripId &&
+        t.vehicle === vehicleId &&
+        (t.status === "Dispatched" || t.status === "On Trip")
+    );
+  }
+
   function updateTrip(id, changes) {
     setTrips((prev) => prev.map((t) => (t.id === id ? { ...t, ...changes } : t)));
   }
 
   function handleCreateTrip({ vehicle, driver, region }) {
+    if (isVehicleInUse(vehicle)) {
+      showToast(`${vehicle} is already in use on another trip.`);
+      return;
+    }
     const nextId = `TR${String(trips.length + 1).padStart(3, "0")}`;
     setTrips((prev) => [
       { id: nextId, vehicle, driver, region, status: "Draft", eta: "Awaiting vehicle", progress: 0 },
@@ -306,6 +351,10 @@ function Trips() {
   }
 
   function handleSaveEdit(changes) {
+    if (isVehicleInUse(changes.vehicle, editingTrip.id)) {
+      showToast(`${changes.vehicle} is already in use on another trip.`);
+      return;
+    }
     updateTrip(editingTrip.id, changes);
     setEditingTrip(null);
   }
@@ -343,6 +392,8 @@ function Trips() {
 
       <div className="app-main">
         <Navbar />
+
+        <Toast message={toast} onClose={() => setToast(null)} />
 
         <div className="trips-page">
           <div className="trips-page__header">
