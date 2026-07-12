@@ -1,0 +1,75 @@
+.fleet {
+  padding: 24px;
+}
+
+.fleet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.fleet-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.fleet-subtitle {
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.fleet-card {
+  padding: 24px;
+}
+
+.fleet-filters {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.fleet-filter-group {
+  display: flex;
+  gap: 12px;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.vehicle-id {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.fleet-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fleet-form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+@media (max-width: 1024px) {
+  .fleet-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .fleet-filters {
+    flex-direction: column;
+  }
+
+  .fleet-filter-group {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}

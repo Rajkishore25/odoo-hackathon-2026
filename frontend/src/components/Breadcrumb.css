@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 .breadcrumb {
   display: flex;
   align-items: center;
@@ -29,3 +30,36 @@
 .breadcrumb-separator {
   color: var(--text-secondary);
 }
+=======
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.breadcrumb-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.breadcrumb-link {
+  color: var(--text-secondary);
+  transition: color var(--transition);
+}
+
+.breadcrumb-link:hover {
+  color: var(--primary);
+}
+
+.breadcrumb-current {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.breadcrumb-separator {
+  color: var(--text-secondary);
+}
+>>>>>>> rk

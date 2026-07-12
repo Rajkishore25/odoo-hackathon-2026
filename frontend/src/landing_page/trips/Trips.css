@@ -1,0 +1,124 @@
+.trips {
+  padding: 24px;
+}
+
+.trips-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.trips-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.trips-subtitle {
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.trips-card {
+  padding: 24px;
+}
+
+.trips-filters {
+  margin-bottom: 24px;
+}
+
+.trip-id {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.trip-route {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.route-location {
+  color: var(--text-primary);
+}
+
+.route-arrow {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.trips-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.trips-form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+@media (max-width: 1024px) {
+  .trips-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
+
+/* Loading / error / empty states */
+.trips-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 0;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.trips-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  background: var(--danger-bg, #fff0f0);
+  color: var(--danger, #e53e3e);
+  border-radius: 8px;
+  font-size: 14px;
+  margin: 12px 0;
+}
+
+.trips-empty {
+  text-align: center;
+  padding: 48px 0;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+/* Inline form error */
+.trips-form-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--danger-bg, #fff0f0);
+  color: var(--danger, #e53e3e);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* Spin animation for Loader icons */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
