@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
 import Login from './landing_page/auth/Login';
@@ -13,7 +14,29 @@ import Settings from './landing_page/settings/Settings';
 import NotFound from './landing_page/NotFound';
 import './App.css';
 
-function AppLayout({ children, title }) {
+function ProtectedRoute({ children, title }) {
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="app-layout">
+        <Sidebar />
+        <div className="app-main">
+          <Navbar title="Loading..." />
+          <div className="app-content">
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+              <p>Loading...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
   return (
     <div className="app-layout">
       <Sidebar />
@@ -27,13 +50,24 @@ function AppLayout({ children, title }) {
   );
 }
 
-function App() {
+function AppLayout({ children, title }) {
+  return (
+    <ProtectedRoute title={title}>
+      {children}
+    </ProtectedRoute>
+  );
+}
+
+function AppContent() {
+  const { isAuthenticated } = useAuth();
+
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
-        <Route path="/login" element={<Login />} />
+        {!isAuthenticated && <Route path="/login" element={<Login />} />}
+        <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Navigate to="/login" replace />} />
         
+        <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<AppLayout title="Dashboard"><Dashboard /></AppLayout>} />
         <Route path="/fleet" element={<AppLayout title="Fleet Management"><Fleet /></AppLayout>} />
         <Route path="/drivers" element={<AppLayout title="Driver Management"><Drivers /></AppLayout>} />
@@ -49,4 +83,13 @@ function App() {
   );
 }
 
+function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  );
+}
+
 export default App;
+

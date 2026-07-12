@@ -1,20 +1,35 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Mail, Lock, Truck } from 'lucide-react';
+import { Mail, Lock, Truck, Loader } from 'lucide-react';
 import Input from '../../components/Input';
 import Button from '../../components/Button';
+import { useAuth } from '../../context/AuthContext';
 import './Login.css';
 
 export default function Login() {
   const navigate = useNavigate();
+  const { login, loading, error: authError } = useAuth();
   const [formData, setFormData] = useState({
     email: '',
     password: ''
   });
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    navigate('/dashboard');
+    setError('');
+    
+    if (!formData.email || !formData.password) {
+      setError('Please fill in all fields');
+      return;
+    }
+
+    try {
+      await login(formData.email, formData.password);
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err.message || 'Login failed. Please check your credentials.');
+    }
   };
 
   return (
@@ -28,6 +43,12 @@ export default function Login() {
           <p className="login-subtitle">Smart Transport Operations Platform</p>
         </div>
 
+        {(error || authError) && (
+          <div className="login-error">
+            {error || authError}
+          </div>
+        )}
+
         <form className="login-form" onSubmit={handleSubmit}>
           <Input
             label="Email"
@@ -37,6 +58,7 @@ export default function Login() {
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             icon={<Mail size={18} />}
             required
+            disabled={loading}
           />
 
           <Input
@@ -47,10 +69,23 @@ export default function Login() {
             onChange={(e) => setFormData({ ...formData, password: e.target.value })}
             icon={<Lock size={18} />}
             required
+            disabled={loading}
           />
 
-          <Button type="submit" variant="primary" size="lg" fullWidth>
-            Sign In
+          <Button 
+            type="submit" 
+            variant="primary" 
+            size="lg" 
+            fullWidth
+            disabled={loading}
+          >
+            {loading ? (
+              <>
+                <Loader size={18} className="spin" /> Signing In...
+              </>
+            ) : (
+              'Sign In'
+            )}
           </Button>
         </form>
 

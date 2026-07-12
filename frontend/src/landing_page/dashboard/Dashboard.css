@@ -315,3 +315,26 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+.loading-container {
+  text-align: center;
+  padding: 60px 24px;
+  color: var(--text-secondary);
+}
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid #DC2626;
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  color: #FCA5A5;
+}
+
+.error-banner p {
+  margin: 0;
+}

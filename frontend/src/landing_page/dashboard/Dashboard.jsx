@@ -1,31 +1,65 @@
+import { useEffect, useState } from 'react';
 import { Truck, Users, Route, TrendingUp, Clock, AlertTriangle, DollarSign, Wrench } from 'lucide-react';
 import Card from '../../components/Card';
 import Badge from '../../components/Badge';
 import Button from '../../components/Button';
+import { apiGet } from '../../utils/api';
 import './Dashboard.css';
 
-const statsData = [
-  { label: 'Total Vehicles', value: '48', change: '+4.2%', icon: Truck, color: '#F59E0B' },
-  { label: 'Active Drivers', value: '32', change: '+2.1%', icon: Users, color: '#10B981' },
-  { label: 'Active Trips', value: '12', change: '+8.3%', icon: Route, color: '#3B82F6' },
-  { label: 'Total Revenue', value: '$54.2K', change: '+12.5%', icon: DollarSign, color: '#F59E0B' }
-];
-
-const recentTrips = [
-  { id: 'TRP-001', vehicle: 'TRK-001', driver: 'John Doe', route: 'NYC → Boston', status: 'In Transit', time: '2h ago' },
-  { id: 'TRP-002', vehicle: 'TRK-005', driver: 'Jane Smith', route: 'LA → SF', status: 'Completed', time: '4h ago' },
-  { id: 'TRP-003', vehicle: 'TRK-012', driver: 'Mike Johnson', route: 'Chicago → Detroit', status: 'In Transit', time: '1h ago' },
-  { id: 'TRP-004', vehicle: 'TRK-008', driver: 'Sarah Williams', route: 'Miami → Atlanta', status: 'Scheduled', time: '30m ago' }
-];
-
-const upcomingMaintenance = [
-  { vehicle: 'TRK-001', type: 'Oil Change', dueDate: '2 days', priority: 'Medium' },
-  { vehicle: 'TRK-015', type: 'Tire Replacement', dueDate: '5 days', priority: 'Low' },
-  { vehicle: 'TRK-007', type: 'Brake Inspection', dueDate: 'Today', priority: 'High' },
-  { vehicle: 'TRK-022', type: 'Engine Check', dueDate: '1 week', priority: 'Low' }
-];
-
 export default function Dashboard() {
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const fetchDashboardData = async () => {
+    try {
+      setLoading(true);
+      const data = await apiGet('/dashboard/summary');
+      if (data.success) {
+        setStats(data.data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch dashboard data:', err);
+      setError('Failed to load dashboard data');
+      // Use mock data as fallback
+      setStats(mockStats);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Mock data for fallback
+  const mockStats = {
+    totalVehicles: 48,
+    activeDrivers: 32,
+    activeTrips: 12,
+    totalRevenue: 54200,
+    recentTrips: [
+      { id: 'TRP-001', vehicle: 'TRK-001', driver: 'John Doe', route: 'NYC → Boston', status: 'In Transit', time: '2h ago' },
+      { id: 'TRP-002', vehicle: 'TRK-005', driver: 'Jane Smith', route: 'LA → SF', status: 'Completed', time: '4h ago' },
+      { id: 'TRP-003', vehicle: 'TRK-012', driver: 'Mike Johnson', route: 'Chicago → Detroit', status: 'In Transit', time: '1h ago' },
+      { id: 'TRP-004', vehicle: 'TRK-008', driver: 'Sarah Williams', route: 'Miami → Atlanta', status: 'Scheduled', time: '30m ago' }
+    ],
+    upcomingMaintenance: [
+      { vehicle: 'TRK-001', type: 'Oil Change', dueDate: '2 days', priority: 'Medium' },
+      { vehicle: 'TRK-015', type: 'Tire Replacement', dueDate: '5 days', priority: 'Low' },
+      { vehicle: 'TRK-007', type: 'Brake Inspection', dueDate: 'Today', priority: 'High' },
+      { vehicle: 'TRK-022', type: 'Engine Check', dueDate: '1 week', priority: 'Low' }
+    ]
+  };
+
+  const currentStats = stats || mockStats;
+
+  const statsData = [
+    { label: 'Total Vehicles', value: currentStats.totalVehicles, change: '+4.2%', icon: Truck, color: '#F59E0B' },
+    { label: 'Active Drivers', value: currentStats.activeDrivers, change: '+2.1%', icon: Users, color: '#10B981' },
+    { label: 'Active Trips', value: currentStats.activeTrips, change: '+8.3%', icon: Route, color: '#3B82F6' },
+    { label: 'Total Revenue', value: `$${(currentStats.totalRevenue / 1000).toFixed(1)}K`, change: '+12.5%', icon: DollarSign, color: '#F59E0B' }
+  ];
   return (
     <div className="dashboard">
       <div className="dashboard-header">
@@ -37,6 +71,19 @@ export default function Dashboard() {
           View Analytics
         </Button>
       </div>
+
+      {loading && (
+        <div className="loading-container">
+          <p>Loading dashboard data...</p>
+        </div>
+      )}
+
+      {error && (
+        <div className="error-banner">
+          <AlertTriangle size={18} />
+          <p>{error}</p>
+        </div>
+      )}
 
       <div className="dashboard-stats">
         {statsData.map((stat, index) => {
@@ -61,7 +108,7 @@ export default function Dashboard() {
       <div className="dashboard-grid">
         <Card title="Recent Trips" className="dashboard-card">
           <div className="trips-list">
-            {recentTrips.map((trip) => (
+            {currentStats.recentTrips.map((trip) => (
               <div key={trip.id} className="trip-item">
                 <div className="trip-info">
                   <div className="trip-header">
@@ -90,7 +137,7 @@ export default function Dashboard() {
 
         <Card title="Upcoming Maintenance" className="dashboard-card">
           <div className="maintenance-list">
-            {upcomingMaintenance.map((item, index) => (
+            {currentStats.upcomingMaintenance.map((item, index) => (
               <div key={index} className="maintenance-item">
                 <div className="maintenance-icon">
                   <Wrench size={18} />
