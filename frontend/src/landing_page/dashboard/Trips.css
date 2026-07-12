@@ -1,0 +1,437 @@
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background: #0f1319;
+  color: #e6e8eb;
+}
+
+.app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.trips-page {
+  padding: 24px 28px;
+}
+
+.trips-page__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.trips-page__header h1 {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* Vehicle stat cards ------------------------------------------------ */
+.vehicle-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: #12161d;
+  border: 1px solid #1f242d;
+  border-left: 3px solid #3a4049;
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stat-card__label {
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #8a909c;
+}
+
+.stat-card__value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #e6e8eb;
+}
+
+.stat-card--green {
+  border-left-color: #22c55e;
+}
+
+.stat-card--blue {
+  border-left-color: #3b82f6;
+}
+
+.stat-card--orange {
+  border-left-color: #e8823c;
+}
+
+.stat-card--neutral {
+  border-left-color: #6b7280;
+}
+
+@media (max-width: 860px) {
+  .vehicle-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Filters row -------------------------------------------------- */
+.trips-filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.trips-filters__search {
+  flex: 1;
+  min-width: 220px;
+  background: #171b22;
+  border: 1px solid #262c36;
+  border-radius: 6px;
+  padding: 9px 12px;
+  color: #e6e8eb;
+  font-size: 13px;
+}
+
+.trips-filters__search::placeholder {
+  color: #6b7280;
+}
+
+.trips-filters__select {
+  background: #171b22;
+  border: 1px solid #262c36;
+  border-radius: 6px;
+  padding: 9px 12px;
+  color: #e6e8eb;
+  font-size: 13px;
+  min-width: 160px;
+}
+
+/* Live board / table --------------------------------------------- */
+.live-board {
+  background: #12161d;
+  border: 1px solid #1f242d;
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.live-board__title {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8a909c;
+  margin-bottom: 14px;
+}
+
+.trips-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.trips-table__row {
+  display: grid;
+  grid-template-columns: 0.8fr 0.9fr 0.9fr 0.7fr 0.9fr 1.4fr 1.3fr 1.1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 8px;
+  border-bottom: 1px solid #1c2129;
+  font-size: 13px;
+}
+
+.trips-table__row--head {
+  color: #8a909c;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid #262c36;
+}
+
+.trips-table__id {
+  color: #e6e8eb;
+  font-weight: 600;
+}
+
+.trips-table__eta {
+  color: #9aa1ab;
+}
+
+.trips-table__empty {
+  padding: 24px 8px;
+  color: #6b7280;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Row actions ------------------------------------------------------- */
+.trip-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.icon-btn {
+  background: #171b22;
+  border: 1px solid #262c36;
+  border-radius: 5px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+}
+
+.icon-btn:hover:not(:disabled) {
+  border-color: #3a4049;
+  background: #1c212a;
+}
+
+.icon-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.icon-btn--danger:hover:not(:disabled) {
+  border-color: #ef4444;
+}
+
+/* Route / progress bar ------------------------------------------------ */
+.trip-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 130px;
+}
+
+.trip-progress--muted {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.trip-progress--cancelled {
+  font-size: 12px;
+  color: #f87171;
+}
+
+.route-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.route-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6b7280;
+  flex-shrink: 0;
+}
+
+.route-dot--start {
+  background: #8a909c;
+}
+
+.route-dot--end {
+  border: 1.5px solid #3b82f6;
+  background: transparent;
+}
+
+.route-dot--end-complete {
+  border-color: #22c55e;
+  background: #22c55e;
+}
+
+.route-line {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  background: #262c36;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.route-line__fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: #3b82f6;
+  border-radius: 2px;
+  transition: width 0.2s ease;
+}
+
+.route-line__fill--complete {
+  background: #22c55e;
+}
+
+.trip-progress__meta {
+  font-size: 11px;
+  color: #8a909c;
+}
+
+/* Status badges --------------------------------------------------- */
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-badge--draft {
+  background: #262c36;
+  color: #9aa1ab;
+}
+
+.status-badge--dispatched {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+}
+
+.status-badge--on-trip {
+  background: rgba(59, 130, 246, 0.25);
+  color: #93c5fd;
+}
+
+.status-badge--completed {
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+}
+
+.status-badge--cancelled {
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+}
+
+/* Buttons --------------------------------------------------------- */
+.btn {
+  border-radius: 6px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.btn--primary {
+  background: #e8823c;
+  color: #12161d;
+}
+
+.btn--primary:hover {
+  background: #f0924f;
+}
+
+.btn--ghost {
+  background: transparent;
+  color: #9aa1ab;
+  border-color: #262c36;
+}
+
+.btn--ghost:hover {
+  color: #e6e8eb;
+}
+
+/* Modal ------------------------------------------------------------ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 7, 10, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.modal {
+  background: #12161d;
+  border: 1px solid #262c36;
+  border-radius: 10px;
+  width: 380px;
+  max-width: 90vw;
+  padding: 20px;
+}
+
+.modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.modal__header h2 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.modal__close {
+  background: none;
+  border: none;
+  color: #8a909c;
+  font-size: 20px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field__label {
+  font-size: 12px;
+  color: #9aa1ab;
+}
+
+.field__input {
+  background: #171b22;
+  border: 1px solid #262c36;
+  border-radius: 6px;
+  padding: 9px 10px;
+  color: #e6e8eb;
+  font-size: 13px;
+}
+
+.field__hint {
+  font-size: 12px;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* Responsive -------------------------------------------------------- */
+@media (max-width: 860px) {
+  .trips-table__row {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    font-size: 12px;
+  }
+
+  .trips-table__row span:nth-child(5),
+  .trips-table__row span:nth-child(6) {
+    display: none;
+  }
+}
