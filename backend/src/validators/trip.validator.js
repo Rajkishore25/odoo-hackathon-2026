@@ -12,6 +12,8 @@ const createTripSchema = z.object({
 });
 
 const updateTripSchema = z.object({
+  vehicleId: z.string().uuid('Invalid vehicle ID').optional(),
+  driverId: z.string().uuid('Invalid driver ID').optional(),
   origin: z.string().optional(),
   destination: z.string().optional(),
   cargoWeight: z.number().positive().optional(),

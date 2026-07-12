@@ -295,6 +295,43 @@ class TripService {
       throw new Error('Only scheduled trips can be updated');
     }
 
+    // If reassigning to a different vehicle, verify it is available
+    if (data.vehicleId && data.vehicleId !== trip.vehicleId) {
+      const vehicle = await prisma.vehicle.findUnique({ where: { id: data.vehicleId } });
+      if (!vehicle || vehicle.status !== 'AVAILABLE') {
+        throw new Error('Selected vehicle is not available');
+      }
+      const activeVehicleTrips = await prisma.trip.count({
+        where: {
+          vehicleId: data.vehicleId,
+          status: { in: ['SCHEDULED', 'IN_TRANSIT'] },
+        },
+      });
+      if (activeVehicleTrips > 0) {
+        throw new Error('Selected vehicle already has an active trip');
+      }
+    }
+
+    // If reassigning to a different driver, verify they are available
+    if (data.driverId && data.driverId !== trip.driverId) {
+      const driver = await prisma.driver.findUnique({ where: { id: data.driverId } });
+      if (!driver || driver.status !== 'AVAILABLE') {
+        throw new Error('Selected driver is not available');
+      }
+      if (new Date(driver.licenseExpiry) <= new Date()) {
+        throw new Error('Selected driver license has expired');
+      }
+      const activeDriverTrips = await prisma.trip.count({
+        where: {
+          driverId: data.driverId,
+          status: { in: ['SCHEDULED', 'IN_TRANSIT'] },
+        },
+      });
+      if (activeDriverTrips > 0) {
+        throw new Error('Selected driver already has an active trip');
+      }
+    }
+
     if (data.scheduledDate) {
       data.scheduledDate = new Date(data.scheduledDate);
     }

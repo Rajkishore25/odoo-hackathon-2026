@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
 import Login from './landing_page/auth/Login';
+import Register from './landing_page/auth/Register';
 import Dashboard from './landing_page/dashboard/Dashboard';
 import Fleet from './landing_page/fleet/Fleet';
 import Drivers from './landing_page/drivers/Drivers';
@@ -59,15 +60,25 @@ function AppLayout({ children, title }) {
 }
 
 function AppContent() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
+
+  // Don't render any routes until auth state is resolved.
+  // This prevents a flash-redirect to /login while verifyToken is in flight.
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: '#111827', color: '#9CA3AF' }}>
+        <p>Loading...</p>
+      </div>
+    );
+  }
 
   return (
     <Router>
       <Routes>
-        {!isAuthenticated && <Route path="/login" element={<Login />} />}
-        <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Navigate to="/login" replace />} />
-        
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/" element={<Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />} />
+        
         <Route path="/dashboard" element={<AppLayout title="Dashboard"><Dashboard /></AppLayout>} />
         <Route path="/fleet" element={<AppLayout title="Fleet Management"><Fleet /></AppLayout>} />
         <Route path="/drivers" element={<AppLayout title="Driver Management"><Drivers /></AppLayout>} />

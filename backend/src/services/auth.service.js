@@ -24,10 +24,13 @@ class AuthService {
     return user;
   }
 
-  async login(email, password) {
-    const user = await prisma.user.findUnique({
-      where: { email },
-    });
+  async login(identifier, password) {
+    // Support login by email or by name (username)
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
+
+    const user = isEmail
+      ? await prisma.user.findUnique({ where: { email: identifier } })
+      : await prisma.user.findFirst({ where: { name: identifier } });
 
     if (!user || !user.isActive) {
       throw new Error('Invalid credentials');

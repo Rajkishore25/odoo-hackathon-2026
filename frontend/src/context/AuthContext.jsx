@@ -11,47 +11,49 @@ export function AuthProvider({ children }) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    // Check if token exists and verify it
     if (token) {
       verifyToken();
     } else {
       setLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const verifyToken = async () => {
     try {
       const response = await fetch(`${API_BASE_URL}/auth/profile`, {
         headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
       });
-      
+
       if (response.ok) {
         const data = await response.json();
         setUser(data.data);
       } else {
+        // Token invalid or expired — clear everything
         localStorage.removeItem('token');
+        localStorage.removeItem('refreshToken');
         setToken(null);
+        setUser(null);
       }
     } catch (err) {
+      // Network error — keep token so the user isn't logged out when server is momentarily unreachable
       console.error('Token verification error:', err);
     } finally {
       setLoading(false);
     }
   };
 
-  const login = async (email, password) => {
+  const login = async (identifier, password) => {
     setLoading(true);
     setError(null);
     try {
       const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ email, password })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier, password }),
       });
 
       const data = await response.json();
@@ -60,19 +62,17 @@ export function AuthProvider({ children }) {
         throw new Error(data.message || 'Login failed');
       }
 
-      const { user, token, refreshToken } = data.data;
-      
-      // Store tokens
-      localStorage.setItem('token', token);
+      const { user: loggedInUser, accessToken, refreshToken } = data.data;
+
+      localStorage.setItem('token', accessToken);
       localStorage.setItem('refreshToken', refreshToken);
-      
-      setToken(token);
-      setUser(user);
-      
-      return { success: true, user };
+
+      setToken(accessToken);
+      setUser(loggedInUser);
+
+      return { success: true, user: loggedInUser };
     } catch (err) {
-      const errorMessage = err.message;
-      setError(errorMessage);
+      setError(err.message);
       throw err;
     } finally {
       setLoading(false);
@@ -85,9 +85,9 @@ export function AuthProvider({ children }) {
         await fetch(`${API_BASE_URL}/auth/logout`, {
           method: 'POST',
           headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          }
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
         });
       }
     } catch (err) {
@@ -107,16 +107,14 @@ export function AuthProvider({ children }) {
 
       const response = await fetch(`${API_BASE_URL}/auth/refresh-token`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ refreshToken })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        const { token: newToken } = data.data;
+        const { accessToken: newToken } = data.data;
         localStorage.setItem('token', newToken);
         setToken(newToken);
         return newToken;
@@ -139,12 +137,13 @@ export function AuthProvider({ children }) {
     login,
     logout,
     refreshAccessToken,
-    isAuthenticated: !!token && !!user
+    isAuthenticated: !!token && !!user,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+// Keep useAuth in a separate named export so Vite Fast Refresh doesn't get confused
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {

@@ -33,7 +33,7 @@ export async function apiCall(endpoint, options = {}) {
 
           if (refreshResponse.ok) {
             const data = await refreshResponse.json();
-            const newToken = data.data.token;
+            const newToken = data.data.accessToken;
             localStorage.setItem('token', newToken);
             headers['Authorization'] = `Bearer ${newToken}`;
             

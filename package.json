@@ -41,5 +41,10 @@
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
+  },
+  "allowScripts": {
+    "prisma@5.19.1": true,
+    "@prisma/client@5.19.1": true,
+    "@prisma/engines@5.19.1": true
   }
 }

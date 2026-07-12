@@ -1,0 +1,15 @@
+.register-card {
+  max-width: 460px;
+}
+
+.register-link {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.register-link:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+}

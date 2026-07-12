@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Mail, Lock, Truck, Loader } from 'lucide-react';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { User, Lock, Truck, Loader } from 'lucide-react';
 import Input from '../../components/Input';
 import Button from '../../components/Button';
 import { useAuth } from '../../context/AuthContext';
@@ -8,9 +8,11 @@ import './Login.css';
 
 export default function Login() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const justRegistered = searchParams.get('registered') === '1';
   const { login, loading, error: authError } = useAuth();
   const [formData, setFormData] = useState({
-    email: '',
+    identifier: '',
     password: ''
   });
   const [error, setError] = useState('');
@@ -19,13 +21,13 @@ export default function Login() {
     e.preventDefault();
     setError('');
     
-    if (!formData.email || !formData.password) {
+    if (!formData.identifier || !formData.password) {
       setError('Please fill in all fields');
       return;
     }
 
     try {
-      await login(formData.email, formData.password);
+      await login(formData.identifier, formData.password);
       navigate('/dashboard');
     } catch (err) {
       setError(err.message || 'Login failed. Please check your credentials.');
@@ -43,6 +45,12 @@ export default function Login() {
           <p className="login-subtitle">Smart Transport Operations Platform</p>
         </div>
 
+        {justRegistered && (
+          <div className="login-success">
+            Account created successfully. Sign in below.
+          </div>
+        )}
+
         {(error || authError) && (
           <div className="login-error">
             {error || authError}
@@ -51,12 +59,12 @@ export default function Login() {
 
         <form className="login-form" onSubmit={handleSubmit}>
           <Input
-            label="Email"
-            type="email"
-            placeholder="admin@transitops.com"
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            icon={<Mail size={18} />}
+            label="Email or Username"
+            type="text"
+            placeholder="Enter your email or username"
+            value={formData.identifier}
+            onChange={(e) => setFormData({ ...formData, identifier: e.target.value })}
+            icon={<User size={18} />}
             required
             disabled={loading}
           />
@@ -90,7 +98,13 @@ export default function Login() {
         </form>
 
         <div className="login-footer">
-          <p>Demo credentials: admin@transitops.com / admin123</p>
+          <p>
+            Don't have an account?{' '}
+            <Link to="/register" className="login-register-link">
+              Sign up
+            </Link>
+          </p>
+          <p style={{ marginTop: '8px' }}>Demo: admin@transitops.com / admin123</p>
         </div>
       </div>
     </div>

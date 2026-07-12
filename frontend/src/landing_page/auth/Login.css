@@ -99,3 +99,26 @@
     transform: rotate(360deg);
   }
 }
+
+.login-success {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid #10B981;
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: #6EE7B7;
+  text-align: center;
+}
+
+.login-register-link {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.login-register-link:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+}
