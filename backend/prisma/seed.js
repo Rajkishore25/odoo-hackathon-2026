@@ -93,7 +93,6 @@ async function main() {
         status: 'AVAILABLE',
       },
     ],
-    skipDuplicates: true,
   });
 
   console.log(`✅ ${vehicles.count} vehicles created`);
@@ -140,7 +139,6 @@ async function main() {
         status: 'AVAILABLE',
       },
     ],
-    skipDuplicates: true,
   });
 
   console.log(`✅ ${drivers.count} drivers created`);

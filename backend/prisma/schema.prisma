@@ -7,57 +7,13 @@ datasource db {
   url      = "file:./dev.db"
 }
 
-enum UserRole {
-  ADMIN
-  FLEET_MANAGER
-  DISPATCHER
-  SAFETY_OFFICER
-  FINANCIAL_ANALYST
-}
-
-enum VehicleStatus {
-  AVAILABLE
-  ON_TRIP
-  MAINTENANCE
-  RETIRED
-}
-
-enum DriverStatus {
-  AVAILABLE
-  ON_TRIP
-  OFF_DUTY
-  SUSPENDED
-}
-
-enum TripStatus {
-  SCHEDULED
-  IN_TRANSIT
-  COMPLETED
-  CANCELLED
-}
-
-enum MaintenanceStatus {
-  SCHEDULED
-  IN_PROGRESS
-  COMPLETED
-  CANCELLED
-}
-
-enum ExpenseCategory {
-  FUEL
-  REPAIR
-  INSURANCE
-  SALARY
-  MISCELLANEOUS
-}
-
 model User {
   id                String         @id @default(uuid())
   email             String         @unique
   password          String
   name              String
   phone             String?
-  role              UserRole       @default(FLEET_MANAGER)
+  role              String         @default("FLEET_MANAGER")
   refreshToken      String?
   resetToken        String?
   resetTokenExpiry  DateTime?
@@ -77,7 +33,7 @@ model Vehicle {
   model               String
   year                Int
   capacity            Float
-  status              VehicleStatus     @default(AVAILABLE)
+  status              String            @default("AVAILABLE")
   mileage             Float             @default(0)
   lastServiceDate     DateTime?
   insuranceExpiry     DateTime?
@@ -102,7 +58,7 @@ model Driver {
   licenseExpiry   DateTime
   address         String?
   safetyScore     Float         @default(5.0)
-  status          DriverStatus  @default(AVAILABLE)
+  status          String        @default("AVAILABLE")
   totalTrips      Int           @default(0)
   isActive        Boolean       @default(true)
   createdAt       DateTime      @default(now())
@@ -123,7 +79,7 @@ model Trip {
   destination     String
   cargoWeight     Float
   distance        Float?
-  status          TripStatus  @default(SCHEDULED)
+  status          String      @default("SCHEDULED")
   scheduledDate   DateTime
   dispatchedAt    DateTime?
   completedAt     DateTime?
@@ -151,7 +107,7 @@ model Maintenance {
   parts           String?
   cost            Float               @default(0)
   mechanic        String?
-  status          MaintenanceStatus   @default(SCHEDULED)
+  status          String              @default("SCHEDULED")
   scheduledDate   DateTime
   completedDate   DateTime?
   dueDate         DateTime?
@@ -193,7 +149,7 @@ model Expense {
   id              String            @id @default(uuid())
   tripId          String?
   vehicleId       String
-  category        ExpenseCategory
+  category        String
   amount          Float
   description     String?
   receiptUrl      String?
