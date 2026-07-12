@@ -80,7 +80,7 @@ function PieChart({ data }) {
                 background: colors[index],
                 '--start-angle': `${startAngle}deg`,
                 '--end-angle': `${endAngle}deg`,
-              } as React.CSSProperties}
+              }}
             ></div>
           );
         })}
