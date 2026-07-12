@@ -1,0 +1,213 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id                String         @id @default(uuid())
+  email             String         @unique
+  password          String
+  name              String
+  phone             String?
+  role              String         @default("FLEET_MANAGER")
+  refreshToken      String?
+  resetToken        String?
+  resetTokenExpiry  DateTime?
+  isActive          Boolean        @default(true)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  
+  activityLogs      ActivityLog[]
+  notifications     Notification[]
+
+  @@index([email])
+}
+
+model Vehicle {
+  id                  String            @id @default(uuid())
+  registrationNumber  String            @unique
+  model               String
+  year                Int
+  capacity            Float
+  status              String            @default("AVAILABLE")
+  mileage             Float             @default(0)
+  lastServiceDate     DateTime?
+  insuranceExpiry     DateTime?
+  isActive            Boolean           @default(true)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  
+  trips               Trip[]
+  maintenanceRecords  Maintenance[]
+  documents           VehicleDocument[]
+
+  @@index([registrationNumber])
+  @@index([status])
+}
+
+model Driver {
+  id              String        @id @default(uuid())
+  name            String
+  email           String        @unique
+  phone           String
+  licenseNumber   String        @unique
+  licenseExpiry   DateTime
+  address         String?
+  safetyScore     Float         @default(5.0)
+  status          String        @default("AVAILABLE")
+  totalTrips      Int           @default(0)
+  isActive        Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  trips           Trip[]
+
+  @@index([licenseNumber])
+  @@index([status])
+  @@index([licenseExpiry])
+}
+
+model Trip {
+  id              String      @id @default(uuid())
+  vehicleId       String
+  driverId        String
+  origin          String
+  destination     String
+  cargoWeight     Float
+  distance        Float?
+  status          String      @default("SCHEDULED")
+  scheduledDate   DateTime
+  dispatchedAt    DateTime?
+  completedAt     DateTime?
+  cancelledAt     DateTime?
+  notes           String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  
+  vehicle         Vehicle     @relation(fields: [vehicleId], references: [id])
+  driver          Driver      @relation(fields: [driverId], references: [id])
+  fuelLogs        FuelLog[]
+  expenses        Expense[]
+
+  @@index([vehicleId])
+  @@index([driverId])
+  @@index([status])
+  @@index([scheduledDate])
+}
+
+model Maintenance {
+  id              String              @id @default(uuid())
+  vehicleId       String
+  type            String
+  description     String?
+  parts           String?
+  cost            Float               @default(0)
+  mechanic        String?
+  status          String              @default("SCHEDULED")
+  scheduledDate   DateTime
+  completedDate   DateTime?
+  dueDate         DateTime?
+  priority        String              @default("MEDIUM")
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  
+  vehicle         Vehicle             @relation(fields: [vehicleId], references: [id])
+
+  @@index([vehicleId])
+  @@index([status])
+  @@index([scheduledDate])
+}
+
+model FuelLog {
+  id              String    @id @default(uuid())
+  tripId          String?
+  vehicleId       String
+  quantity        Float
+  cost            Float
+  pricePerUnit    Float
+  mileage         Float
+  distance        Float?
+  efficiency      Float?
+  fuelType        String    @default("DIESEL")
+  location        String?
+  filledAt        DateTime  @default(now())
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  trip            Trip?     @relation(fields: [tripId], references: [id])
+
+  @@index([tripId])
+  @@index([vehicleId])
+  @@index([filledAt])
+}
+
+model Expense {
+  id              String            @id @default(uuid())
+  tripId          String?
+  vehicleId       String
+  category        String
+  amount          Float
+  description     String?
+  receiptUrl      String?
+  date            DateTime          @default(now())
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  
+  trip            Trip?             @relation(fields: [tripId], references: [id])
+
+  @@index([tripId])
+  @@index([vehicleId])
+  @@index([category])
+  @@index([date])
+}
+
+model Notification {
+  id              String    @id @default(uuid())
+  userId          String
+  type            String
+  title           String
+  message         String
+  isRead          Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  
+  user            User      @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt])
+}
+
+model VehicleDocument {
+  id              String    @id @default(uuid())
+  vehicleId       String
+  type            String
+  fileName        String
+  fileUrl         String
+  expiryDate      DateTime?
+  uploadedAt      DateTime  @default(now())
+  
+  vehicle         Vehicle   @relation(fields: [vehicleId], references: [id])
+
+  @@index([vehicleId])
+}
+
+model ActivityLog {
+  id              String    @id @default(uuid())
+  userId          String
+  action          String
+  entity          String
+  entityId        String?
+  details         String?
+  ipAddress       String?
+  createdAt       DateTime  @default(now())
+  
+  user            User      @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entity])
+  @@index([createdAt])
+}

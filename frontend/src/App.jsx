@@ -1,122 +1,106 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import Sidebar from './components/Sidebar';
+import Navbar from './components/Navbar';
+import Login from './landing_page/auth/Login';
+import Register from './landing_page/auth/Register';
+import Dashboard from './landing_page/dashboard/Dashboard';
+import Fleet from './landing_page/fleet/Fleet';
+import Drivers from './landing_page/drivers/Drivers';
+import Trips from './landing_page/trips/Trips';
+import Maintenance from './landing_page/maintenance/Maintenance';
+import Expenses from './landing_page/expenses/Expenses';
+import Reports from './landing_page/reports/Reports';
+import Settings from './landing_page/settings/Settings';
+import NotFound from './landing_page/NotFound';
+import './App.css';
 
-function App() {
-  const [count, setCount] = useState(0)
+function ProtectedRoute({ children, title }) {
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="app-layout">
+        <Sidebar />
+        <div className="app-main">
+          <Navbar title="Loading..." />
+          <div className="app-content">
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+              <p>Loading...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="app-layout">
+      <Sidebar />
+      <div className="app-main">
+        <Navbar title={title} />
+        <div className="app-content">
+          {children}
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      </div>
+    </div>
+  );
 }
 
-export default App
+function AppLayout({ children, title }) {
+  return (
+    <ProtectedRoute title={title}>
+      {children}
+    </ProtectedRoute>
+  );
+}
+
+function AppContent() {
+  const { isAuthenticated, loading } = useAuth();
+
+  // Don't render any routes until auth state is resolved.
+  // This prevents a flash-redirect to /login while verifyToken is in flight.
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: '#111827', color: '#9CA3AF' }}>
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
+  return (
+    <Router>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/" element={<Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />} />
+        
+        <Route path="/dashboard" element={<AppLayout title="Dashboard"><Dashboard /></AppLayout>} />
+        <Route path="/fleet" element={<AppLayout title="Fleet Management"><Fleet /></AppLayout>} />
+        <Route path="/drivers" element={<AppLayout title="Driver Management"><Drivers /></AppLayout>} />
+        <Route path="/trips" element={<AppLayout title="Trip Management"><Trips /></AppLayout>} />
+        <Route path="/maintenance" element={<AppLayout title="Maintenance"><Maintenance /></AppLayout>} />
+        <Route path="/expenses" element={<AppLayout title="Fuel & Expenses"><Expenses /></AppLayout>} />
+        <Route path="/reports" element={<AppLayout title="Reports & Analytics"><Reports /></AppLayout>} />
+        <Route path="/settings" element={<AppLayout title="Settings"><Settings /></AppLayout>} />
+        
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Router>
+  );
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  );
+}
+
+export default App;
+
