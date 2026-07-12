@@ -60,13 +60,13 @@ export function AuthProvider({ children }) {
         throw new Error(data.message || 'Login failed');
       }
 
-      const { user, token, refreshToken } = data.data;
+      const { user, accessToken, refreshToken } = data.data;
       
       // Store tokens
-      localStorage.setItem('token', token);
+      localStorage.setItem('token', accessToken);
       localStorage.setItem('refreshToken', refreshToken);
       
-      setToken(token);
+      setToken(accessToken);
       setUser(user);
       
       return { success: true, user };
