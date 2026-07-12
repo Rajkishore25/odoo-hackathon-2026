@@ -13,3 +13,4 @@ export { default as EmptyState } from './EmptyState';
 export { default as Sidebar } from './Sidebar';
 export { default as Navbar } from './Navbar';
 export { default as Breadcrumb } from './Breadcrumb';
+export { default as Toast } from './Toast';
